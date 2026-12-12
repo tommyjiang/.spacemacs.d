@@ -31,7 +31,6 @@
    dotspacemacs-additional-packages
    '(bbdb
      focus
-     websocket
      solarized-theme
      )
    ;; A list of packages and/or extensions that will not be install and loaded.
@@ -55,10 +54,6 @@
      evil-lisp-state
      smartparens
      leuven-theme)
-   ;; If non-nil spacemacs will delete any orphan packages, i.e. packages that
-   ;; are declared in a layer which is not a member of
-   ;; the list `dotspacemacs-configuration-layers'
-   ; dotspacemacs-delete-orphan-packages t
   ))
 
 (defun dotspacemacs/init ()
@@ -71,16 +66,11 @@ before layers configuration."
    ;; Either `vim' or `emacs'. Evil is always enabled but if the variable
    ;; is `emacs' then the `holy-mode' is enabled at startup.
    dotspacemacs-editing-style 'vim
-   ;; If non nil output loading progess in `*Messages*' buffer.
-   dotspacemacs-verbose-loading nil
-   ;; https connection
-   dotspacemacs-elpa-https nil
    ;; Specify the startup banner. Default value is `official', it displays
    ;; the official spacemacs logo. An integer value is the index of text
    ;; banner, `random' chooses a random text banner in `core/banners'
    ;; directory. A string value must be a path to a .PNG file.
    ;; If the value is nil then no banner is displayed.
-   ;; dotspacemacs-startup-banner 'official
    dotspacemacs-startup-banner 'official
    ;; Scale factor controls the scaling (size) of the startup banner. Default
    ;; value is `auto' for scaling the logo automatically to fit all buffer
@@ -88,8 +78,6 @@ before layers configuration."
    ;; heights. If set to a number (int or float) it is used as a constant
    ;; scaling factor for the default logo size.
    dotspacemacs-startup-banner-scale 'auto
-   ;; t if you always want to see the changelog at startup
-   dotspacemacs-always-show-changelog t
    ;; List of themes, the first of the list is loaded when spacemacs starts.
    ;; Press <SPC> T n to cycle to the next theme in the list (works great
    ;; with 2 themes variants, one dark and one light)
@@ -125,9 +113,6 @@ before layers configuration."
    ;; If non nil the paste micro-state is enabled. While enabled pressing `p`
    ;; several times cycle between the kill ring content.
    dotspacemacs-enable-paste-micro-state t
-   ;; Guide-key delay in seconds. The Guide-key is the popup buffer listing
-   ;; the commands bound to the current keystrokes.
-   dotspacemacs-guide-key-delay 0.4
    ;; Size (in MB) above which spacemacs will prompt to open the large file
    ;; literally to avoid performance issues. Opening a file literally means that
    ;; no major mode or minor modes are active. (default is 1)
@@ -160,17 +145,11 @@ before layers configuration."
    ;; scrolling overrides the default behavior of Emacs which recenters the
    ;; point when it reaches the top or bottom of the screen.
    dotspacemacs-smooth-scrolling t
-   ;; If non-nil smartparens-strict-mode will be enabled in programming modes.
-   dotspacemacs-smartparens-strict-mode nil
    ;; If non nil advises quit functions to keep server open when quitting.
    dotspacemacs-persistent-server nil
    ;; List of search tool executable names. Spacemacs uses the first installed
    ;; tool of the list. Supported tools are `ag', `pt', `ack' and `grep'.
    dotspacemacs-search-tools '("ag" "ack" "grep")
-   ;; The default package repository used if no explicit repository has been
-   ;; specified with an installed package.
-   ;; Not used for now.
-   dotspacemacs-default-package-repository nil
    dotspacemacs-line-numbers '(:enabled-for-modes prog-mode
                                :relative t)
    )
@@ -189,12 +168,20 @@ before layers configuration."
   (setq ispell-program-name "/opt/homebrew/bin/aspell")
   (setq ispell-dictionary "american")
 
-  ; melpa 源地址
-  ;(setq configuration-layer-elpa-archives
-  ;  '(("melpa-cn" . "http://mirrors.tuna.tsinghua.edu.cn/elpa/melpa/")
-  ;    ("nongnu"   . "https://elpa.nongnu.org/nongnu/")
-  ;    ("gnu-cn"   . "http://mirrors.tuna.tsinghua.edu.cn/elpa/gnu/")
-  ;    ))
+  ; 国内 ELPA 镜像（MELPA 官方源在国内很慢）
+  ; 只替换 melpa/gnu/nongnu 的地址，保留 lock 文件里的其他 archive（如 spacelpa）
+  (when configuration-layer-elpa-archives
+    (setq configuration-layer-elpa-archives
+          (mapcar (lambda (archive)
+                    (pcase (car archive)
+                      ("melpa"  (cons (car archive)
+                                      "https://mirrors.tuna.tsinghua.edu.cn/elpa/melpa/"))
+                      ("gnu"    (cons (car archive)
+                                      "https://mirrors.tuna.tsinghua.edu.cn/elpa/gnu/"))
+                      ("nongnu" (cons (car archive)
+                                      "https://mirrors.tuna.tsinghua.edu.cn/elpa/nongnu/"))
+                      (_ archive)))
+                  configuration-layer-elpa-archives)))
 )
 
 (defun dotspacemacs/user-config ()
@@ -212,7 +199,6 @@ layers configuration."
   (require 'init-auctex)
   (require 'init-helm-bibtex)
   (require 'init-misc)
-  (require 'init-topspace)
 
   (require 'helm-ls-git)
 

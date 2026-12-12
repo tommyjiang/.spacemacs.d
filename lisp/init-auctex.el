@@ -47,8 +47,6 @@
 ; reftex 默认 bib
 (setq reftex-default-bibliography '("~/CV-DL-OD-Interview/refs.bib"))
 
-(setq bibtex-completion-bibliography '("~/CV-DL-OD-Interview/refs.bib"))
-
 (setq font-latex-match-reference-keywords
       '(("citerb" "[{")))
 

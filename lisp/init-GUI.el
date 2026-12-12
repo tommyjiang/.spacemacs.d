@@ -180,7 +180,6 @@
          (org-checkbox :foreground "#d33682" :box nil)
          (org-document-title :foreground "#93a1a1")
          (org-document-info :foreground "#93a1a1")
-         (org-roam-header-line :foreground "#268bd2" :bold t)
          (org-pomodoro-mode-line :foreground "#cb4b16")
          (org-pomodoro-mode-line-break :foreground "#268bd2")
          ; eval

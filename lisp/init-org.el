@@ -202,9 +202,6 @@
               :max-gap "24:00"
               :gap-ok-around ("4:00"))))
 
-;; Sometimes I change tasks I'm clocking quickly - this removes clocked tasks with 0:00 duration
-(setq org-clock-out-remove-zero-time-clocks t)
-
 ;; Agenda clock report parameters
 (setq org-agenda-clockreport-parameter-plist
       (quote (:link t :maxlevel 5 :fileskip0 t :compact t :narrow 80)))
@@ -230,8 +227,6 @@
 
 ; For tag searches ignore tasks with scheduled and deadline dates
 (setq org-agenda-tags-todo-honor-ignore-options t)
-
-(setq org-agenda-span 'day)
 
 (setq org-stuck-projects (quote ("" nil nil "")))
 
@@ -542,8 +537,6 @@ Skip project and sub-project tasks, habits, and loose non-project tasks."
 (setq org-html-inline-images t)
 ; Do not use sub or superscripts - I currently don't need this functionality in my documents
 (setq org-export-with-sub-superscripts nil)
-; Use org.css from the norang website for export document stylesheets
-(setq org-html-head-extra "<link rel=\"stylesheet\" href=\"http://doc.norang.ca/org.css\" type=\"text/css\" />")
 (setq org-html-head-include-default-style nil)
 ; Do not generate internal css formatting for HTML exports
 (setq org-export-htmlize-output-type (quote css))
@@ -788,13 +781,6 @@ so change the default 'F' binding in the agenda to allow both"
 ;; Show all agenda dates - even if they are empty
 (setq org-agenda-show-all-dates t)
 
-;; Sorting order for tasks on the agenda
-(setq org-agenda-sorting-strategy
-      (quote ((agenda habit-down time-up user-defined-up effort-up category-keep)
-              (todo category-up effort-up)
-              (tags category-up effort-up)
-              (search category-up))))
-
 ;; Start the weekly agenda on Monday
 (setq org-agenda-start-on-weekday 1)
 
@@ -917,8 +903,6 @@ Late deadlines first, then scheduled, then non-late deadlines"
 
 (setq org-hide-leading-stars nil)
 
-(setq org-startup-indented t)
-
 (setq org-cycle-separator-lines 0)
 
 (setq org-blank-before-new-entry '((heading . nil) (plain-list-item . nil)))
@@ -936,8 +920,6 @@ Late deadlines first, then scheduled, then non-late deadlines"
 (setq org-yank-adjusted-subtrees t)
 
 (setq org-id-method (quote uuidgen))
-
-(setq org-deadline-warning-days 15)
 
 (setq org-table-export-default-format "orgtbl-to-csv")
 
