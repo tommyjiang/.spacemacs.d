@@ -1,3 +1,4 @@
+;; -*- lexical-binding: t; -*-
 ; magit
 (setq magit-push-always-verify nil) ; magit 每次 push 不再询问
 (setq magit-diff-refine-hunk (quote all))  ; 每行显示具体的 diff
@@ -28,8 +29,5 @@
 
 ; python interpreter
 (setq python-shell-interpreter 'python3)
-
-; elfeed argument
-(setq elfeed-curl-extra-arguments '("--insecure"))
 
 (provide 'init-misc)

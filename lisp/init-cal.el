@@ -1,3 +1,4 @@
+;; -*- lexical-binding: t; -*-
 ; 设置经纬度
 (setq calendar-latitude 40.01)
 (setq calendar-longitude 116.3)

@@ -1,3 +1,4 @@
+;; -*- lexical-binding: t; -*-
 ; 设置 bbdb 路径
 (setq bbdb-file "~/org/bbdb")
 

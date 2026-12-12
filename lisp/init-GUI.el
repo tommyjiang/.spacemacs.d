@@ -1,13 +1,126 @@
+;; -*- lexical-binding: t; -*-
 ; 设置英文字体
 (set-face-attribute
   'default nil :font "Inconsolata 24")
 
-; 设置中文字体
+; 设置中文字体（保持原来的设置）
+(defvar spacemacs//chinese-font-family "Hiragino Sans GB W3")
+
 (if (display-graphic-p)
   (dolist (charset '(kana han symbol cjk-misc bopomofo))
     (set-fontset-font (frame-parameter nil 'font)
-    charset
-    (font-spec :family "Hiragino Sans GB W3"))))
+                      charset
+                      (font-spec :family spacemacs//chinese-font-family))))
+
+; company 的补全弹窗是 posframe 子框架，有自己独立的 fontset（实测是
+; fontset-auto3），上面的设置不会作用到它，所以每次显示后单独设置子框架的 fontset。
+(defvar spacemacs//company-childframe-fontset nil)
+(defun spacemacs//company-childframe-set-chinese-font (&rest _)
+  (when (bound-and-true-p company-childframe--frame)
+    (let ((frame company-childframe--frame))
+      (when (display-graphic-p frame)
+        (let ((fontset (face-attribute 'default :fontset frame)))
+          (when (and (stringp fontset)
+                     (not (equal fontset spacemacs//company-childframe-fontset)))
+            (dolist (charset '(kana han symbol cjk-misc bopomofo))
+              (set-fontset-font fontset charset
+                                (font-spec :family spacemacs//chinese-font-family)))
+            (setq spacemacs//company-childframe-fontset fontset)))))))
+
+(defun spacemacs//company-childframe-fit-to-content ()
+  "把子框架收缩到内容的实际像素高度，消掉底部多余的空白。"
+  (let ((frame (bound-and-true-p company-childframe--frame)))
+    (when (and (frame-live-p frame)
+               (window-live-p (frame-root-window frame)))
+      (let* ((window (frame-root-window frame))
+             (body-height (window-body-height window t))
+             (content-height
+              (with-current-buffer (window-buffer window)
+                (cdr (window-text-pixel-size window (point-min) (point-max))))))
+        (when (and body-height content-height
+                   (> body-height content-height))
+          (set-frame-size frame (frame-pixel-width frame)
+                          content-height t))))))
+
+(defun spacemacs//company-childframe-after-show (&rest _)
+  (spacemacs//company-childframe-set-chinese-font)
+  (spacemacs//company-childframe-fit-to-content))
+
+(with-eval-after-load 'company-childframe
+  (advice-add 'company-childframe-show :after
+              #'spacemacs//company-childframe-after-show))
+
+; company childframe 高度补偿：按每行实际高度（含中文 30px）换算成行数
+(defun spacemacs//chinese-font-px-height ()
+  "当前字号下中文字体一行的高度（像素）。"
+  (let* ((px (ignore-errors
+               (aref (font-info (frame-parameter nil 'font)) 2)))
+         (info (and px
+                    (ignore-errors
+                      (font-info (format "%s:pixelsize=%d"
+                                         spacemacs//chinese-font-family px))))))
+    (or (and info (aref info 3))
+        (default-line-height))))
+
+(defun spacemacs//company-childframe-content-px (buffer)
+  "估算 company childframe 内容的像素高度。"
+  (let ((line-height (default-line-height))
+        (cjk-height (spacemacs//chinese-font-px-height)))
+    (with-current-buffer buffer
+      (save-excursion
+        (goto-char (point-min))
+        (let ((total 0))
+          (while (not (eobp))
+            (cl-incf total
+                     (if (string-match-p "[[:multibyte:]]"
+                                         (buffer-substring-no-properties
+                                          (point) (line-end-position)))
+                         cjk-height
+                       line-height))
+            (forward-line 1))
+          total)))))
+
+(defun spacemacs//company-childframe-needed-lines (buffer)
+  (ceiling (/ (float (spacemacs//company-childframe-content-px buffer))
+              (default-line-height))))
+
+(defun spacemacs//company-childframe-poshandler-exact-height (args)
+  "让 posframe 按内容的精确像素高度计算弹窗位置。"
+  (let* ((info (car args))
+         (buffer (plist-get info :posframe-buffer)))
+    (when (and buffer
+               (boundp 'company-childframe-buffer)
+               (equal (buffer-name buffer) company-childframe-buffer))
+      (let ((px (spacemacs//company-childframe-content-px buffer)))
+        (when (and px (> px 0))
+          (setq info (plist-put (copy-sequence info)
+                                :posframe-height px)))))
+    (list info)))
+
+(with-eval-after-load 'company-childframe
+  (advice-add 'company-childframe-show-at-prefix :filter-args
+              #'spacemacs//company-childframe-poshandler-exact-height))
+
+(defun spacemacs//company-childframe-adjust-height (args)
+  (let ((buffer (car args)))
+    (when (and (bufferp buffer)
+               (boundp 'company-childframe-buffer)
+               (equal (buffer-name buffer) company-childframe-buffer))
+      (let* ((plist (cdr args))
+             (height (plist-get plist :height)))
+        (when (integerp height)
+          (setq args
+                (cons buffer
+                      (plist-put (copy-sequence plist)
+                                 :height
+                                 (max height
+                                      (spacemacs//company-childframe-needed-lines
+                                       buffer))))))))
+    args))
+
+(with-eval-after-load 'posframe
+  (advice-add 'posframe-show :filter-args
+              #'spacemacs//company-childframe-adjust-height))
 
 ; Solarized
 (setq solarized-scale-org-headlines nil)

@@ -1,3 +1,4 @@
+;; -*- lexical-binding: t; -*-
 ; LaTeX mode 采用 AUCTeX
 (mapc (lambda (mode)
          (add-hook 'LaTeX-mode-hook mode))

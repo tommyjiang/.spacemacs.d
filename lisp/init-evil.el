@@ -1,3 +1,4 @@
+;; -*- lexical-binding: t; -*-
 ; 设置一些 mode 中使用 emacs mode
 (evil-set-initial-state 'calendar-mode 'emacs)
 (evil-set-initial-state 'org-mode 'normal)

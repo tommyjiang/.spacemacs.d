@@ -1,3 +1,4 @@
+;; -*- lexical-binding: t; -*-
 ; helm-bibtex settings
 (setq bibtex-completion-bibliography '("~/CV-DL-OD-Interview/refs.bib"))
 (setq bibtex-completion-cite-default-command "citerb")

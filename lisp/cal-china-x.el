@@ -1,3 +1,4 @@
+;; -*- lexical-binding: nil; -*-
 ;;; cal-china-x.el --- Chinese localization, lunar/horoscope/zodiac info and more...
 
 ;; Copyright (C) 2006-2013, 2015 William Xu

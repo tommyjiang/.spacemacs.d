@@ -1,3 +1,4 @@
+;; -*- lexical-binding: t; -*-
 ; Org-mode settings by Tommy
 
 ; Do not confirm deletion in org agenda

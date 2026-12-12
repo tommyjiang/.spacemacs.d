@@ -1,3 +1,4 @@
+;; -*- lexical-binding: nil; -*-
 (require 'org-habit)
 
 ; Org Indent Mode
